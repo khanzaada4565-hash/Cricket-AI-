@@ -2,7 +2,6 @@ package com.arbazkhan.cricketai
 
 import android.app.Activity
 import android.content.Intent
-import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -52,7 +51,7 @@ abstract class VideoActivity : Activity() {
         if (res == RESULT_OK && data?.data != null) {
             uri = data.data
             video.setVideoURI(uri)
-            video.setOnPreparedListener { cur = 0; video.seekTo(0L, MediaPlayer.SEEK_CLOSEST); show() }
+            video.setOnPreparedListener { cur = 0; video.seekTo(1); show() }
         }
     }
 
@@ -62,7 +61,7 @@ abstract class VideoActivity : Activity() {
         if (uri == null) return
         if (video.isPlaying) { video.pause(); cur = video.currentPosition }
         cur = (cur + d).coerceIn(0, maxOf(video.duration, 0))
-        video.seekTo(cur.toLong(), MediaPlayer.SEEK_CLOSEST); show()
+        video.seekTo(cur); show()
     }
     protected fun now(): Int { if (video.isPlaying) { video.pause(); cur = video.currentPosition }; return cur }
 }
