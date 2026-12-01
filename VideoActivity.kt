@@ -2,6 +2,7 @@ package com.arbazkhan.cricketai
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -18,29 +19,26 @@ abstract class VideoActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        val sv = ScrollView(this)
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(32, 48, 32, 48) }
-        sv.addView(root); setContentView(sv)
-        root.addView(tv(screenTitle, 24f, true))
+        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(36), dp(16), dp(24)) }
+        page(root)
+        val ttl = tv(screenTitle, 24f, true).apply { setTextColor(C.cyan); setShadowLayer(18f, 0f, 0f, C.cyan) }
+        root.addView(ttl); ttl.enter(0)
         val row1 = LinearLayout(this)
-        row1.addView(btn("📁 Video Choose") {
-            startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("video/*"), 1)
-        })
-        row1.addView(btn("🎥 Record") {
-            startActivityForResult(Intent(MediaStore.ACTION_VIDEO_CAPTURE), 1)
-        })
+        row1.addView(btn("📁 Video") { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("video/*"), 1) }, lp(0, -2, 1f))
+        row1.addView(btn("🎥 Record") { startActivityForResult(Intent(MediaStore.ACTION_VIDEO_CAPTURE), 1) }, lp(0, -2, 1f))
         root.addView(row1)
         video = VideoView(this)
-        root.addView(video, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 700))
-        timeText = tv("Time: 0 ms")
+        val vc = card(); vc.addView(video, LinearLayout.LayoutParams(-1, dp(300)))
+        root.addView(vc, lp(m = 6)); vc.enter(150)
+        timeText = tv("⏱ 0 ms", 16f).apply { setTextColor(C.green); typeface = Typeface.MONOSPACE }
         root.addView(timeText)
         val row2 = LinearLayout(this)
-        row2.addView(btn("▶") { video.start() })
-        row2.addView(btn("⏸") { video.pause(); cur = video.currentPosition; show() })
-        row2.addView(btn("-100") { step(-100) })
-        row2.addView(btn("-20") { step(-20) })
-        row2.addView(btn("+20") { step(20) })
-        row2.addView(btn("+100") { step(100) })
+        row2.addView(btn("▶", true) { video.start() }, lp(0, -2, 1f, 2))
+        row2.addView(btn("⏸", true) { video.pause(); cur = video.currentPosition; show() }, lp(0, -2, 1f, 2))
+        row2.addView(btn("-100", true) { step(-100) }, lp(0, -2, 1f, 2))
+        row2.addView(btn("-20", true) { step(-20) }, lp(0, -2, 1f, 2))
+        row2.addView(btn("+20", true) { step(20) }, lp(0, -2, 1f, 2))
+        row2.addView(btn("+100", true) { step(100) }, lp(0, -2, 1f, 2))
         root.addView(row2)
         buildExtra()
         root.addView(tv("Developer: ARBAZ KHAN", 12f))
@@ -55,7 +53,7 @@ abstract class VideoActivity : Activity() {
         }
     }
 
-    private fun show() { timeText.text = "Time: $cur ms" }
+    private fun show() { timeText.text = "⏱ $cur ms" }
 
     protected fun step(d: Int) {
         if (uri == null) return
